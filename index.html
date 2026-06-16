@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Форма зв'язку</title>
+  <style>
+    :root {
+      --color-accent: #6c63ff;
+      --color-error: #e53e3e;
+      --color-success: #38a169;
+      --color-border: #d1d5db;
+      --color-label: #9ca3af;
+      --color-text: #111827;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      padding: 48px 40px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 32px;
+      letter-spacing: -0.3px;
+    }
+
+    /* Floating label field */
+    .field {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 18px 14px 6px;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: 15px;
+      color: var(--color-text);
+      background: #fafafa;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .field input:focus {
+      border-color: var(--color-accent);
+      background: #fff;
+    }
+
+    .field label {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      color: var(--color-label);
+      pointer-events: none;
+      transition: top 0.2s ease, font-size 0.2s ease, color 0.2s ease;
+    }
+
+    .field input:focus + label,
+    .field input:not(:placeholder-shown) + label {
+      top: 8px;
+      transform: none;
+      font-size: 11px;
+      color: var(--color-accent);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .field input.error {
+      border-color: var(--color-error);
+      animation: shake 0.35s ease;
+    }
+
+    .field-error {
+      display: none;
+      font-size: 12px;
+      color: var(--color-error);
+      margin-top: 4px;
+      padding-left: 4px;
+    }
+
+    .field.has-error .field-error {
+      display: block;
+    }
+
+    /* Radio group */
+    .radio-group {
+      margin-bottom: 28px;
+    }
+
+    .radio-group-label {
+      font-size: 13px;
+      color: var(--color-label);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+
+    .radio-options {
+      display: flex;
+      gap: 12px;
+    }
+
+    .radio-option {
+      flex: 1;
+      position: relative;
+    }
+
+    .radio-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .radio-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--color-text);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+      background: #fafafa;
+      user-select: none;
+    }
+
+    .radio-option input[type="radio"]:checked + label {
+      border-color: var(--color-accent);
+      background: #f0eeff;
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    .radio-option label:hover {
+      border-color: var(--color-accent);
+    }
+
+    .radio-icon {
+      font-size: 16px;
+    }
+
+    /* Button */
+    button[type="submit"] {
+      width: 100%;
+      padding: 15px;
+      background: var(--color-accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      letter-spacing: 0.2px;
+    }
+
+    button[type="submit"]:hover:not(:disabled) {
+      background: #574fd6;
+      transform: translateY(-1px);
+    }
+
+    button[type="submit"]:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button[type="submit"]:disabled {
+      background: #a5a1e8;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%   { transform: translateX(0); }
+      15%  { transform: translateX(-6px); }
+      30%  { transform: translateX(6px); }
+      45%  { transform: translateX(-4px); }
+      60%  { transform: translateX(4px); }
+      75%  { transform: translateX(-2px); }
+      90%  { transform: translateX(2px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes fadeOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-10px); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-fade-out {
+      animation: fadeOut 0.4s ease forwards;
+    }
+
+    /* Result messages */
+    .result-message {
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .result-message.visible {
+      display: block;
+    }
+
+    .result-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 28px;
+    }
+
+    #successMessage .result-icon { background: #f0faf4; }
+    #errorMessage  .result-icon { background: #fff5f5; }
+
+    .result-message h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 8px;
+    }
+
+    .result-message p {
+      font-size: 14px;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+
+    .retry-btn {
+      margin-top: 20px;
+      padding: 10px 24px;
+      background: transparent;
+      border: 1.5px solid var(--color-accent);
+      border-radius: var(--radius);
+      color: var(--color-accent);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .retry-btn:hover {
+      background: var(--color-accent);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Form -->
+    <form
+      id="contactForm"
+      action="https://formspree.io/f/maqzknkd"
+      method="POST"
+      novalidate
+    >
+      <!-- Якщо є сторінка подяки — розкоментуй і встав свій URL:
+      <input type="hidden" name="_next" value="https://мій-сайт.com/thank-you.html" />
+      -->
+      <h1>Зв'яжіться з нами</h1>
+
+      <div class="field" id="field-name">
+        <input type="text" id="name" name="Ім'я" placeholder=" " autocomplete="off" />
+        <label for="name">Ім'я</label>
+        <div class="field-error">Введіть ваше ім'я</div>
+      </div>
+
+      <div class="field" id="field-email">
+        <input type="email" id="email" name="email" placeholder=" " autocomplete="off" />
+        <label for="email">Email</label>
+        <div class="field-error">Введіть коректний email</div>
+      </div>
+
+      <div class="field" id="field-phone">
+        <input type="tel" id="phone" name="Телефон" placeholder=" " autocomplete="off" />
+        <label for="phone">Номер телефону</label>
+        <div class="field-error">Введіть номер телефону</div>
+      </div>
+
+      <div class="radio-group">
+        <div class="radio-group-label">СПОСІБ ЗВ'ЯЗКУ</div>
+        <div class="radio-options">
+          <div class="radio-option">
+            <input type="radio" name="Спосіб зв'язку" id="call" value="Зателефонувати" checked />
+            <label for="call">
+              <span class="radio-icon">📞</span> Зателефонувати
+            </label>
+          </div>
+          <div class="radio-option">
+            <input type="radio" name="Спосіб зв'язку" id="telegram" value="Telegram" />
+            <label for="telegram">
+              <span class="radio-icon">✈️</span> Telegram
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit">Надіслати</button>
+    </form>
+
+    <!-- Success -->
+    <div class="result-message" id="successMessage">
+      <div class="result-icon">✅</div>
+      <h2>Дякуємо!</h2>
+      <p>Ми зв'яжемось з тобою найближчим часом.</p>
+    </div>
+
+    <!-- Error -->
+    <div class="result-message" id="errorMessage">
+      <div class="result-icon">⚠️</div>
+      <h2>Щось пішло не так</h2>
+      <p>Спробуй ще раз або напиши нам напряму.</p>
+      <button class="retry-btn" id="retryBtn">Спробувати ще раз</button>
+    </div>
+  </div>
+
+  <script>
+    const form       = document.getElementById('contactForm');
+    const submitBtn  = form.querySelector('button[type="submit"]');
+    const successMsg = document.getElementById('successMessage');
+    const errorMsg   = document.getElementById('errorMessage');
+    const retryBtn   = document.getElementById('retryBtn');
+
+    function setError(fieldId, hasError) {
+      const wrapper = document.getElementById('field-' + fieldId);
+      const input   = document.getElementById(fieldId);
+      if (hasError) {
+        wrapper.classList.add('has-error');
+        input.classList.remove('error');
+        void input.offsetWidth; // reflow → restart shake
+        input.classList.add('error');
+      } else {
+        wrapper.classList.remove('has-error');
+        input.classList.remove('error');
+      }
+    }
+
+    // Clear errors on input
+    ['name', 'email', 'phone'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => setError(id, false));
+    });
+
+    function showResult(el) {
+      form.classList.add('form-fade-out');
+      setTimeout(() => {
+        form.style.display = 'none';
+        el.classList.add('visible');
+      }, 400);
+    }
+
+    function resetForm() {
+      errorMsg.classList.remove('visible');
+      form.style.display = '';
+      form.classList.remove('form-fade-out');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Надіслати';
+    }
+
+    retryBtn.addEventListener('click', resetForm);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Client-side validation
+      const name    = document.getElementById('name').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const phone   = document.getElementById('phone').value.trim();
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      let valid = true;
+
+      if (!name)    { setError('name',  true); valid = false; }
+      if (!emailOk) { setError('email', true); valid = false; }
+      if (!phone)   { setError('phone', true); valid = false; }
+      if (!valid) return;
+
+      // Disable button during submission
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Надсилаємо…';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' }
+        });
+
+        const data = await response.json().catch(() => ({}));
+        console.log('Formspree status:', response.status, data);
+
+        if (response.ok) {
+          showResult(successMsg);
+        } else {
+          // Show actual error from Formspree in the error block
+          const reason = data?.error || data?.errors?.map(e => e.message).join(', ') || `HTTP ${response.status}`;
+          errorMsg.querySelector('p').textContent = reason;
+          showResult(errorMsg);
+        }
+      } catch (err) {
+        console.error('Fetch error:', err);
+        const isLocalFile = location.protocol === 'file:';
+        errorMsg.querySelector('p').textContent = isLocalFile
+          ? 'Відкрий файл через сервер (не file://). Formspree блокує локальні файли.'
+          : 'Немає з\'єднання з інтернетом або CORS-помилка. Перевір консоль.';
+        showResult(errorMsg);
+      }
+    });
+  </script>
+</body>
+</html>
